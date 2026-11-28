@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartinhas para imprimir — Mito ou Verdade?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;900&family=Orbitron:wght@900&display=swap">
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
+      background: #dfe3ee;
+      color: #0b1030;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .barra {
+      position: sticky; top: 0; z-index: 2;
+      display: flex; gap: 1rem; align-items: center; justify-content: center; flex-wrap: wrap;
+      padding: 0.8rem 1rem;
+      background: #081040; color: #fff;
+      font-size: 0.95rem;
+    }
+    .barra button {
+      font: inherit; font-weight: 900;
+      padding: 0.55rem 1.4rem; border: 0; border-radius: 999px;
+      background: #19e3c0; color: #03251f; cursor: pointer;
+    }
+    .barra a { color: #9ec3ff; }
+
+    .folha {
+      width: 210mm; height: 297mm;
+      margin: 10mm auto;
+      padding: 8mm;
+      background: #fff;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      page-break-after: always;
+      break-after: page;
+    }
+    .folha:last-child { page-break-after: auto; break-after: auto; }
+
+    .carta {
+      --cor: #3f8cff;
+      position: relative;
+      border: 0.3mm dashed #9aa0b4;   /* linha de corte */
+      padding: 8mm 8mm 6mm;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .carta::before { /* faixa colorida fina no topo */
+      content: ""; position: absolute; left: 7mm; right: 7mm; top: 4mm;
+      height: 1.2mm; border-radius: 1mm; background: var(--cor);
+    }
+    .carta-topo { display: flex; justify-content: space-between; align-items: center; margin-top: 2mm; }
+    .numero {
+      font-family: "Orbitron", "Consolas", monospace;
+      font-weight: 900; font-size: 30pt; line-height: 1;
+      color: #0b1030;
+    }
+    .numero span { color: var(--cor); }
+    .nivel {
+      font-weight: 900; font-size: 10.5pt; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--cor); border: 0.5mm solid var(--cor); border-radius: 99px;
+      padding: 0.6mm 3mm;
+    }
+    .afirmacao {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      font-weight: 900; font-size: 20pt; line-height: 1.25;
+      padding: 2mm 1mm;
+      text-wrap: balance;
+    }
+    .afirmacao.longa { font-size: 17pt; }
+    .afirmacao.muito-longa { font-size: 14.5pt; line-height: 1.22; }
+    .rodape {
+      display: flex; align-items: center; justify-content: center; gap: 3mm;
+      white-space: nowrap; font-weight: 900; color: #6b7290;
+    }
+    .rodape .ou { font-size: 10pt; font-style: italic; }
+    /* botões MITO / VERDADE: pílulas com efeito 3D, como no jogo */
+    .rodape .btn {
+      display: inline-block;
+      min-width: 27mm;
+      padding: 1.6mm 4mm 1.4mm;
+      border-radius: 99px;
+      font-size: 12pt; letter-spacing: 0.06em; text-align: center; line-height: 1;
+      color: #fff;
+    }
+    .rodape .btn.m {
+      background: linear-gradient(180deg, #ff7186, #ff3d5a 55%, #e0223f);
+      box-shadow: 0 1.1mm 0 #a3122a;
+      text-shadow: 0 0.3mm 0 rgba(0,0,0,0.25);
+    }
+    .rodape .btn.v {
+      background: linear-gradient(180deg, #6ff5dd, #19e3c0 55%, #0fc4a5);
+      box-shadow: 0 1.1mm 0 #08826d;
+      color: #03302a;
+    }
+    .rodape .btn::before {
+      content: ""; display: inline-block; width: 2.2mm; height: 2.2mm; margin-right: 1.6mm;
+      border-radius: 50%; background: rgba(255,255,255,0.85); vertical-align: 0.1em;
+    }
+    .rodape .btn.v::before { background: rgba(3,48,42,0.55); }
+    .subtitulo { text-align: center; margin-top: 2.2mm; font-size: 7pt; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #9aa0b4; }
+    .tesoura { position: absolute; top: -1.6mm; left: 3mm; font-size: 8pt; color: #9aa0b4; background: #fff; line-height: 1; }
+
+    @media print {
+      body { background: #fff; }
+      .barra { display: none; }
+      .folha { margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="barra">
+    <strong>🖨 Cartinhas do Mito ou Verdade</strong>
+    <span id="info"></span>
+    <button type="button" onclick="window.print()">Imprimir</button>
+    <span>Dica: no Chrome, use papel A4, margens "Nenhuma" e marque "Gráficos de plano de fundo".</span>
+    <a href="index.html">← Voltar ao jogo</a>
+  </div>
+  <div id="folhas"></div>
+
+  <script src="perguntas.js"></script>
+  <script>
+    (function () {
+      const POR_FOLHA = 6;
+      const cor = (nome) => (NIVEIS.find((n) => n.nome === nome) || { cor: "#3f8cff" }).cor;
+      const escapar = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const cartas = PERGUNTAS.slice().sort((a, b) => a.numero - b.numero);
+      const alvo = document.getElementById("folhas");
+
+      for (let i = 0; i < cartas.length; i += POR_FOLHA) {
+        const folha = document.createElement("section");
+        folha.className = "folha";
+        cartas.slice(i, i + POR_FOLHA).forEach((p) => {
+          const c = document.createElement("div");
+          c.className = "carta";
+          c.style.setProperty("--cor", cor(p.nivel));
+          const tam = p.afirmacao.length;
+          const longa = tam > 130 ? " muito-longa" : tam > 70 ? " longa" : "";
+          c.innerHTML =
+            '<span class="tesoura">✂</span>' +
+            '<div class="carta-topo"><span class="numero"><span>#</span>' + String(p.numero).padStart(2, "0") + '</span>' +
+            '<span class="nivel">' + escapar(p.nivel) + '</span></div>' +
+            '<div class="afirmacao' + longa + '">' + escapar(p.afirmacao) + '</div>' +
+            '<div class="rodape"><span class="btn m">MITO</span><span class="ou">ou</span><span class="btn v">VERDADE</span></div>' +
+            '<div class="subtitulo">Lógica de Programação</div>';
+          folha.appendChild(c);
+        });
+        alvo.appendChild(folha);
+      }
+      const folhas = Math.ceil(cartas.length / POR_FOLHA);
+      document.getElementById("info").textContent = cartas.length + " cartas · " + folhas + (folhas === 1 ? " folha" : " folhas");
+    })();
+  </script>
+</body>
+</html>

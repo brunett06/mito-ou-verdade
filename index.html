@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mito ou Verdade? — Lógica de Programação</title>
+  <!-- Fontes do Google: se estiver offline, o jogo usa as fontes do sistema. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;900&family=Orbitron:wght@700;900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ================= CABEÇALHO ================= -->
+    <header class="topo">
+      <button class="titulo" id="btnTitulo" type="button" title="Voltar para a grade (Esc)">
+        <span class="t-mito">MITO</span> <span class="t-ou">ou</span> <span class="t-verdade">VERDADE?</span>
+        <small>Lógica de Programação</small>
+      </button>
+
+      <div class="placar" aria-live="polite">
+        <div class="placar-item"><span class="placar-num" id="pVisitantes">0</span><span class="placar-rot">visitantes</span></div>
+        <div class="placar-item"><span class="placar-num verde" id="pAcertos">0</span><span class="placar-rot">acertos</span></div>
+        <div class="placar-item"><span class="placar-num dourado" id="pPercent">0%</span><span class="placar-rot">de acertos</span></div>
+      </div>
+
+      <div class="topo-botoes">
+        <button class="btn-icone" id="btnTelaCheia" type="button" title="Tela cheia (F)" aria-label="Tela cheia">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+        </button>
+        <button class="btn-icone btn-som" id="btnSom" type="button" title="Desligar som (S)" aria-label="Som" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="xis" d="M16 9l6 6M22 9l-6 6"/></svg>
+        </button>
+        <button class="btn-icone" id="btnEngrenagem" type="button" title="Área do operador" aria-label="Área do operador">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+        </button>
+      </div>
+      <div class="aviso-storage" id="avisoStorage" hidden>⚠ O navegador bloqueou o salvamento: o placar some se recarregar.</div>
+    </header>
+
+    <main>
+      <!-- ================= 1. GRADE DE CARTAS ================= -->
+      <section class="tela ativa" id="telaGrade" aria-label="Escolha da carta">
+        <h2 class="chamada">Qual é o número da sua carta?</h2>
+        <div class="niveis" id="grade"></div>
+      </section>
+
+      <!-- ================= 2. PERGUNTA ================= -->
+      <section class="tela" id="telaPergunta" aria-label="Pergunta">
+        <div class="pergunta-topo">
+          <span class="carta-num" id="qNumero">#01</span>
+          <span class="etiqueta" id="qNivel">Médio</span>
+        </div>
+        <p class="afirmacao" id="qAfirmacao"></p>
+        <p class="pergunta-chamada">O que o visitante respondeu?</p>
+        <div class="botoes-resposta">
+          <button class="btn-resposta mito" id="btnMito" type="button">MITO <kbd>M</kbd></button>
+          <button class="btn-resposta verdade" id="btnVerdade" type="button">VERDADE <kbd>V</kbd></button>
+        </div>
+        <button class="btn-link" id="btnVoltarPergunta" type="button">← Escolher outra carta <kbd>Esc</kbd></button>
+      </section>
+
+      <!-- ================= 3. ROLETA ================= -->
+      <section class="tela" id="telaRoleta" aria-label="Roleta">
+        <p class="roleta-info">
+          Carta <strong id="rNumero">#01</strong> · o visitante disse
+          <strong id="rPalpite" class="palpite">MITO</strong>
+        </p>
+        <div class="roleta-area">
+          <svg class="roleta" id="roleta" viewBox="-260 -270 520 530" aria-hidden="true">
+            <defs>
+              <radialGradient id="gMito" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(225)">
+                <stop offset="0.2" stop-color="#ff7186"/><stop offset="1" stop-color="#d81e3c"/>
+              </radialGradient>
+              <radialGradient id="gVerdade" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(225)">
+                <stop offset="0.2" stop-color="#6ff5dd"/><stop offset="1" stop-color="#0db497"/>
+              </radialGradient>
+              <linearGradient id="gOuro" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff0b3"/><stop offset="0.5" stop-color="#ffc21f"/><stop offset="1" stop-color="#b37a00"/>
+              </linearGradient>
+            </defs>
+            <circle r="252" class="roleta-brilho"/>
+            <circle r="245" fill="url(#gOuro)"/>
+            <circle r="228" fill="#1a1030"/>
+            <g id="roletaGiro"></g>
+            <g id="roletaLuzes"></g>
+            <circle r="46" fill="url(#gOuro)"/>
+            <circle r="38" fill="#0b0f2e"/>
+            <text class="roleta-centro" y="17">?</text>
+            <!-- ponteiro (não gira) -->
+            <g id="ponteiro" class="ponteiro">
+              <path d="M0 -196 L-24 -262 Q0 -274 24 -262 Z" fill="url(#gOuro)" stroke="#7a5200" stroke-width="3"/>
+              <circle cy="-250" r="7" fill="#fff6d0"/>
+            </g>
+          </svg>
+        </div>
+        <button class="btn-link" id="btnPular" type="button">Pular animação <kbd>Espaço</kbd></button>
+      </section>
+
+      <!-- ================= 4. RESULTADO ================= -->
+      <section class="tela" id="telaResultado" aria-label="Resultado">
+        <div class="resultado-cabeca">
+          <h2 class="veredito" id="veredito">ACERTOU!</h2>
+          <p class="premio" id="premio" hidden></p>
+          <p class="resposta-certa" id="respostaCerta">É MITO!</p>
+        </div>
+
+        <article class="cartao-explicacao">
+          <p class="cartao-afirmacao"><span class="carta-num pequeno" id="eNumero">#01</span> <span id="eAfirmacao"></span></p>
+
+          <div class="bloco">
+            <h3>Por quê?</h3>
+            <p id="eExplicacao"></p>
+          </div>
+
+          <div class="bloco" id="blocoExemplo">
+            <h3>Na prática</h3>
+            <div class="editor">
+              <div class="editor-barra"><i></i><i></i><i></i><span>exemplo</span></div>
+              <pre><code id="eExemplo"></code></pre>
+            </div>
+          </div>
+
+          <div class="curiosidade" id="blocoCuriosidade">
+            <span class="lampada" aria-hidden="true">💡</span>
+            <div><strong>Curiosidade</strong><p id="eCuriosidade"></p></div>
+          </div>
+        </article>
+
+        <button class="btn-proxima" id="btnProxima" type="button">Próxima carta <kbd>Enter</kbd></button>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= ÁREA DO OPERADOR ================= -->
+  <div class="painel-fundo" id="painelFundo" hidden>
+    <div class="painel" role="dialog" aria-modal="true" aria-labelledby="painelTitulo">
+      <h2 id="painelTitulo">Área do operador</h2>
+      <button class="painel-btn" id="opLiberar" type="button">🃏 Liberar cartas <small>desmarca as usadas</small></button>
+      <button class="painel-btn" id="opSom" type="button">🔊 Som: ligado</button>
+      <label class="painel-volume" for="opVolume">Volume <input type="range" id="opVolume" min="0" max="100" step="5" value="100"> <span id="opVolumeValor">100%</span></label>
+      <button class="painel-btn" id="opExportar" type="button">📋 Exportar placar <small>copia o resumo para o relatório</small></button>
+      <button class="painel-btn perigo" id="opZerar" type="button">🗑 Zerar placar</button>
+      <div class="confirmacao" id="confirmaZerar" hidden>
+        <p>Zerar visitantes, acertos e contagem das cartas? Não dá para desfazer.</p>
+        <div>
+          <button class="painel-btn perigo" id="opZerarSim" type="button">Sim, zerar</button>
+          <button class="painel-btn" id="opZerarNao" type="button">Cancelar</button>
+        </div>
+      </div>
+      <textarea id="exportTexto" class="export-texto" readonly hidden></textarea>
+      <p class="painel-dica">Atalhos: <kbd>M</kbd> mito · <kbd>V</kbd> verdade · <kbd>Espaço</kbd> pular · <kbd>Enter</kbd> próxima · <kbd>F</kbd> tela cheia · <kbd>S</kbd> som · <kbd>Esc</kbd> grade</p>
+      <p class="painel-dica"><a href="imprimir.html" target="_blank">🖨 Abrir página de impressão das cartinhas</a></p>
+      <button class="painel-fechar" id="opFechar" type="button" aria-label="Fechar">✕</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <canvas id="confete" aria-hidden="true"></canvas>
+
+  <script src="perguntas.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
